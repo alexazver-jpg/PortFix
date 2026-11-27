@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+
+      - name: Compile PortFix.exe
+        shell: msys2 {0}
+        run: gcc PortFix.c -o PortFix.exe -lws2_32 -O2 -s
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PortFix
+          path: PortFix.exe
